@@ -12,6 +12,7 @@ description: "Qoraal u beddel cod bilaash ah Af-Soomaali iyo English. Dooro codk
 .voice-label{display:block;font-weight:800;color:#334155;margin:0 0 8px}.voice-text{width:100%;min-height:260px;resize:vertical;border:2px solid #cbd5e1;border-radius:12px;padding:16px;font:inherit;font-size:1rem;line-height:1.7;color:#1e293b;box-sizing:border-box}.voice-text:focus,.voice-select:focus,.voice-range:focus{outline:3px solid rgba(37,99,235,.18);border-color:#2563eb}
 .voice-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}.voice-field{min-width:0}.voice-select{width:100%;padding:12px;border:2px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;color:#1e293b}.voice-range{width:100%;accent-color:#2563eb}.range-row{display:flex;justify-content:space-between;color:#64748b;font-size:.85rem}.voice-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.voice-btn{border:0;border-radius:9px;padding:12px 18px;font-weight:800;cursor:pointer;font:inherit;transition:transform .15s,opacity .15s}.voice-btn:hover{transform:translateY(-1px);opacity:.92}.voice-btn.primary{background:#2563eb;color:#fff}.voice-btn.secondary{background:#e2e8f0;color:#1e293b}.voice-btn.stop{background:#fee2e2;color:#991b1b}.voice-status{min-height:24px;margin-top:16px;color:#475569;font-size:.9rem}.voice-help{margin-top:30px;border-top:1px solid #e2e8f0;padding-top:22px;color:#475569;line-height:1.7}.voice-help h2{font-size:1.25rem;color:#1e293b}.voice-help ul{padding-left:20px}
 @media(max-width:650px){.voice-controls{grid-template-columns:1fr}.voice-buttons .voice-btn{flex:1 1 42%}}
+.audio-output{display:none;margin-top:20px;padding:16px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px}.audio-output audio{width:100%;margin-bottom:12px}.download-link{display:inline-block;background:#059669;color:#fff!important;border-radius:8px;padding:10px 16px;font-weight:800;text-decoration:none!important}
 </style>
 
 <div class="voice-tool">
@@ -59,15 +60,20 @@ description: "Qoraal u beddel cod bilaash ah Af-Soomaali iyo English. Dooro codk
     <button type="button" id="voice-resume" class="voice-btn secondary">▶ Sii wad / Resume</button>
     <button type="button" id="voice-stop" class="voice-btn stop">■ Jooji / Stop</button>
     <button type="button" id="voice-copy" class="voice-btn secondary">Nuqul / Copy</button>
+    <button type="button" id="voice-generate" class="voice-btn primary">⬇ Samee MP3 / Generate MP3</button>
   </div>
   <div id="voice-status" class="voice-status" role="status" aria-live="polite">Diyaar / Ready.</div>
+  <div id="audio-output" class="audio-output">
+    <audio id="audio-player" controls preload="metadata"></audio>
+    <a id="audio-download" class="download-link" download="fadal-store-voice.mp3" href="#">⬇ Soo dejiso MP3 / Download MP3</a>
+  </div>
 
   <div class="voice-help">
     <h2>Sida loo isticmaalo</h2>
     <ul>
       <li>Ku qor ama ku dheji qoraalka sanduuqa kore.</li>
       <li>Dooro Af-Soomaali ama English, kadib dooro codka kuu fiican.</li>
-      <li>Guji <strong>Akhri / Speak</strong>. Waxaad beddeli kartaa xawaaraha iyo pitch-ka.</li>
+      <li>Guji <strong>Akhri / Speak</strong> si browser-ku kuu akhriyo, ama guji <strong>Samee MP3</strong> si aad codka u soo dejisato.</li>
       <li>Qoraalka waxaa lagu akhriyaa qalabkaaga; adeeggan bilaashka ahi ma kaydiyo qoraalkaaga.</li>
     </ul>
     <p><strong>Fiiro gaar ah:</strong> Haddii browser-kaagu uusan taageerin speech synthesis, isticmaal Chrome, Edge, Safari ama browser casri ah oo ku jira qalab leh voice engine.</p>
@@ -85,6 +91,11 @@ description: "Qoraal u beddel cod bilaash ah Af-Soomaali iyo English. Dooro codk
   const pitch = document.getElementById('voice-pitch');
   const status = document.getElementById('voice-status');
   const count = document.getElementById('voice-count');
+  const audioOutput = document.getElementById('audio-output');
+  const audioPlayer = document.getElementById('audio-player');
+  const audioDownload = document.getElementById('audio-download');
+  const API_URL = '{{ site.tts_api_url | default: "" }}';
+  let audioUrl = '';
   let voices = [];
 
   function setStatus(message) { status.textContent = message; }
@@ -125,6 +136,21 @@ description: "Qoraal u beddel cod bilaash ah Af-Soomaali iyo English. Dooro codk
   document.getElementById('voice-copy').addEventListener('click', function(){
     if (!text.value) { setStatus('Qoraal ma jiro oo la nuqulayn karo.'); return; }
     navigator.clipboard.writeText(text.value).then(function(){ setStatus('Qoraalka waa la nuqulay. / Text copied.'); }).catch(function(){ text.select(); document.execCommand('copy'); setStatus('Qoraalka waa la nuqulay. / Text copied.'); });
+  });
+  document.getElementById('voice-generate').addEventListener('click', async function(){
+    const value = text.value.trim();
+    if (!value) { setStatus('Marka hore ku qor qoraal. / Please enter some text first.'); text.focus(); return; }
+    if (!API_URL) { setStatus('MP3 API wali lama xirin. Browser-ka Speak wuu shaqaynayaa; admin-ku waa inuu ku xiraa TTS_API_URL.'); return; }
+    if (value.length > 5000) { setStatus('MP3 free tier-ku wuxuu oggol yahay ugu badnaan 5,000 xaraf hal mar.'); return; }
+    const button = document.getElementById('voice-generate'); button.disabled = true; button.textContent = '⏳ Waa la samaynayaa...'; setStatus('MP3 ayaa la samaynayaa... / Generating MP3...');
+    try {
+      const response = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ text:value, language:language.value, rate:Number(rate.value), pitch:Number(pitch.value) }) });
+      if (!response.ok) { let detail='API error'; try { detail=(await response.json()).error || detail; } catch(e) {} throw new Error(detail); }
+      const blob = await response.blob();
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(blob); audioPlayer.src = audioUrl; audioDownload.href = audioUrl; audioOutput.style.display = 'block'; setStatus('MP3 waa diyaar. / MP3 is ready.');
+    } catch (error) { setStatus('MP3 lama samayn karin: ' + error.message); }
+    finally { button.disabled = false; button.textContent = '⬇ Samee MP3 / Generate MP3'; }
   });
   if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadVoices);
   loadVoices(); updateCount();
