@@ -1,0 +1,132 @@
+---
+layout: default
+permalink: /text-to-voice/
+title: "Free Somali & English Text to Voice — Fadal Store"
+description: "Qoraal u beddel cod bilaash ah Af-Soomaali iyo English. Dooro codka, xawaaraha, akhri, hakad geli ama jooji adigoon app rakibin."
+---
+
+<style>
+.voice-tool{max-width:900px;margin:38px auto 55px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:clamp(22px,4vw,44px);box-shadow:0 12px 30px rgba(15,23,42,.07)}
+.voice-hero{text-align:center;margin-bottom:30px}.voice-hero h1{font-family:'Righteous',sans-serif;color:#1e293b;font-size:clamp(1.8rem,4vw,2.7rem);margin-bottom:10px}.voice-hero p{color:#64748b;max-width:680px;margin:0 auto;line-height:1.7}
+.voice-note{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #2563eb;border-radius:10px;padding:14px 16px;color:#1e3a8a;font-size:.92rem;line-height:1.6;margin-bottom:24px}
+.voice-label{display:block;font-weight:800;color:#334155;margin:0 0 8px}.voice-text{width:100%;min-height:260px;resize:vertical;border:2px solid #cbd5e1;border-radius:12px;padding:16px;font:inherit;font-size:1rem;line-height:1.7;color:#1e293b;box-sizing:border-box}.voice-text:focus,.voice-select:focus,.voice-range:focus{outline:3px solid rgba(37,99,235,.18);border-color:#2563eb}
+.voice-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}.voice-field{min-width:0}.voice-select{width:100%;padding:12px;border:2px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;color:#1e293b}.voice-range{width:100%;accent-color:#2563eb}.range-row{display:flex;justify-content:space-between;color:#64748b;font-size:.85rem}.voice-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.voice-btn{border:0;border-radius:9px;padding:12px 18px;font-weight:800;cursor:pointer;font:inherit;transition:transform .15s,opacity .15s}.voice-btn:hover{transform:translateY(-1px);opacity:.92}.voice-btn.primary{background:#2563eb;color:#fff}.voice-btn.secondary{background:#e2e8f0;color:#1e293b}.voice-btn.stop{background:#fee2e2;color:#991b1b}.voice-status{min-height:24px;margin-top:16px;color:#475569;font-size:.9rem}.voice-help{margin-top:30px;border-top:1px solid #e2e8f0;padding-top:22px;color:#475569;line-height:1.7}.voice-help h2{font-size:1.25rem;color:#1e293b}.voice-help ul{padding-left:20px}
+@media(max-width:650px){.voice-controls{grid-template-columns:1fr}.voice-buttons .voice-btn{flex:1 1 42%}}
+</style>
+
+<div class="voice-tool">
+  <div class="voice-hero">
+    <h1>Qoraal u Beddel Cod</h1>
+    <p>Ku qor Af-Soomaali ama English, kadib browser-kaaga ha kuu akhriyo. Waa qalab bilaash ah oo aan qoraalkaaga server u dirin.</p>
+  </div>
+
+  <div class="voice-note">
+    <strong>Ogeysiis:</strong> Codadka waxay ku xiran yihiin browser-ka iyo telefoonka/combiyuutarka aad isticmaalayso. Qaar ka mid ah qalabka ma laha cod Somali ah; haddii aadan arkin cod Somali, rakib ama dooro voice Somali oo ku jira nidaamkaaga.
+  </div>
+
+  <label class="voice-label" for="voice-text">Qoraalkaaga / Your text</label>
+  <textarea id="voice-text" class="voice-text" maxlength="12000" placeholder="Halkan ku qor qoraalka Af-Soomaaliga ama English-ka... / Type Somali or English text here..." data-so-placeholder="Halkan ku qor qoraalka Af-Soomaaliga ama English-ka..." data-en-placeholder="Type Somali or English text here..."></textarea>
+  <div id="voice-count" class="range-row" aria-live="polite"><span>0 characters</span><span>Limit: 12,000</span></div>
+
+  <div class="voice-controls">
+    <div class="voice-field">
+      <label class="voice-label" for="voice-language">Luqadda / Language</label>
+      <select id="voice-language" class="voice-select">
+        <option value="so-SO">Af-Soomaali</option>
+        <option value="en-US">English (US)</option>
+        <option value="en-GB">English (UK)</option>
+      </select>
+    </div>
+    <div class="voice-field">
+      <label class="voice-label" for="voice-select">Codka / Voice</label>
+      <select id="voice-select" class="voice-select"><option>Loading voices...</option></select>
+    </div>
+    <div class="voice-field">
+      <label class="voice-label" for="voice-rate">Xawaaraha / Speed: <span id="rate-value">1.0×</span></label>
+      <input id="voice-rate" class="voice-range" type="range" min="0.5" max="2" step="0.1" value="1">
+      <div class="range-row"><span>Slow</span><span>Normal</span><span>Fast</span></div>
+    </div>
+    <div class="voice-field">
+      <label class="voice-label" for="voice-pitch">Codka sare/hoose / Pitch: <span id="pitch-value">1.0</span></label>
+      <input id="voice-pitch" class="voice-range" type="range" min="0.5" max="2" step="0.1" value="1">
+      <div class="range-row"><span>Low</span><span>Normal</span><span>High</span></div>
+    </div>
+  </div>
+
+  <div class="voice-buttons">
+    <button type="button" id="voice-speak" class="voice-btn primary">▶ Akhri / Speak</button>
+    <button type="button" id="voice-pause" class="voice-btn secondary">⏸ Hakad / Pause</button>
+    <button type="button" id="voice-resume" class="voice-btn secondary">▶ Sii wad / Resume</button>
+    <button type="button" id="voice-stop" class="voice-btn stop">■ Jooji / Stop</button>
+    <button type="button" id="voice-copy" class="voice-btn secondary">Nuqul / Copy</button>
+  </div>
+  <div id="voice-status" class="voice-status" role="status" aria-live="polite">Diyaar / Ready.</div>
+
+  <div class="voice-help">
+    <h2>Sida loo isticmaalo</h2>
+    <ul>
+      <li>Ku qor ama ku dheji qoraalka sanduuqa kore.</li>
+      <li>Dooro Af-Soomaali ama English, kadib dooro codka kuu fiican.</li>
+      <li>Guji <strong>Akhri / Speak</strong>. Waxaad beddeli kartaa xawaaraha iyo pitch-ka.</li>
+      <li>Qoraalka waxaa lagu akhriyaa qalabkaaga; adeeggan bilaashka ahi ma kaydiyo qoraalkaaga.</li>
+    </ul>
+    <p><strong>Fiiro gaar ah:</strong> Haddii browser-kaagu uusan taageerin speech synthesis, isticmaal Chrome, Edge, Safari ama browser casri ah oo ku jira qalab leh voice engine.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const synth = window.speechSynthesis;
+  const text = document.getElementById('voice-text');
+  const language = document.getElementById('voice-language');
+  const voiceSelect = document.getElementById('voice-select');
+  const rate = document.getElementById('voice-rate');
+  const pitch = document.getElementById('voice-pitch');
+  const status = document.getElementById('voice-status');
+  const count = document.getElementById('voice-count');
+  let voices = [];
+
+  function setStatus(message) { status.textContent = message; }
+  function languageMatches(voice, lang) { return voice.lang && (voice.lang.toLowerCase() === lang.toLowerCase() || voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase())); }
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) { voiceSelect.innerHTML = '<option>Speech synthesis lama taageero</option>'; setStatus('Browser-kan text-to-speech ma taageero. Isku day Chrome, Edge ama Safari casri ah.'); return; }
+    voices = synth.getVoices().sort(function(a,b){ return a.name.localeCompare(b.name); });
+    const preferred = voices.filter(function(v){ return languageMatches(v, language.value); });
+    voiceSelect.innerHTML = '';
+    (preferred.length ? preferred : voices).forEach(function(voice) {
+      const option = document.createElement('option'); option.value = voices.indexOf(voice); option.textContent = voice.name + ' (' + voice.lang + ')'; voiceSelect.appendChild(option);
+    });
+    if (!voices.length) { voiceSelect.innerHTML = '<option>Codadku wali way soo dhacayaan...</option>'; }
+  }
+  function updateCount() { count.firstElementChild.textContent = text.value.length.toLocaleString() + ' characters'; }
+  function selectedVoice() { return voices[Number(voiceSelect.value)] || voices.find(function(v){ return languageMatches(v, language.value); }) || null; }
+
+  text.addEventListener('input', updateCount);
+  language.addEventListener('change', loadVoices);
+  rate.addEventListener('input', function(){ document.getElementById('rate-value').textContent = Number(rate.value).toFixed(1) + '×'; });
+  pitch.addEventListener('input', function(){ document.getElementById('pitch-value').textContent = Number(pitch.value).toFixed(1); });
+  document.getElementById('voice-speak').addEventListener('click', function(){
+    const value = text.value.trim();
+    if (!value) { setStatus('Marka hore ku qor qoraal. / Please enter some text first.'); text.focus(); return; }
+    if (!('speechSynthesis' in window)) { setStatus('Browser-kan text-to-speech ma taageero.'); return; }
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(value);
+    utterance.lang = language.value; utterance.rate = Number(rate.value); utterance.pitch = Number(pitch.value); utterance.volume = 1;
+    const voice = selectedVoice(); if (voice) utterance.voice = voice;
+    utterance.onstart = function(){ setStatus('Wuu akhrinayaa... / Speaking...'); };
+    utterance.onend = function(){ setStatus('Wuu dhammaaday. / Finished.'); };
+    utterance.onerror = function(){ setStatus('Codka lama bilaabi karin. Hubi browser-ka iyo voice-ka aad dooratay.'); };
+    synth.speak(utterance);
+  });
+  document.getElementById('voice-pause').addEventListener('click', function(){ if (synth.speaking) { synth.pause(); setStatus('Waa la hakiyay. / Paused.'); } });
+  document.getElementById('voice-resume').addEventListener('click', function(){ if (synth.paused) { synth.resume(); setStatus('Wuu sii socdaa. / Resumed.'); } });
+  document.getElementById('voice-stop').addEventListener('click', function(){ synth.cancel(); setStatus('Waa la joojiyay. / Stopped.'); });
+  document.getElementById('voice-copy').addEventListener('click', function(){
+    if (!text.value) { setStatus('Qoraal ma jiro oo la nuqulayn karo.'); return; }
+    navigator.clipboard.writeText(text.value).then(function(){ setStatus('Qoraalka waa la nuqulay. / Text copied.'); }).catch(function(){ text.select(); document.execCommand('copy'); setStatus('Qoraalka waa la nuqulay. / Text copied.'); });
+  });
+  if ('onvoiceschanged' in synth) synth.addEventListener('voiceschanged', loadVoices);
+  loadVoices(); updateCount();
+}());
+</script>
